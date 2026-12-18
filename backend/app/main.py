@@ -5,6 +5,8 @@ from dotenv import load_dotenv
 from fastapi import FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
+from fastapi import File, Form, UploadFile
+from backend.app.services.clothsy_service import ClothsyError, RESULTS, run_tryon
 
 load_dotenv()
 
@@ -25,6 +27,7 @@ embeddings = np.load(DATA / "embeddings" / "embeddings.npy")
 assert len(catalog) == len(embeddings)
 
 app.mount("/images", StaticFiles(directory=DATA / "processed" / "images"), name="images")
+app.mount("/results", StaticFiles(directory=RESULTS), name="results")
 
 
 @app.get("/health")
@@ -52,3 +55,29 @@ def get_product(product_id: int):
     if row.empty:
         raise HTTPException(404, "Product not found")
     return row.iloc[0].to_dict()
+
+
+
+@app.post("/tryon")
+async def tryon(
+    photo: UploadFile = File(...),
+    product_id: int = Form(...),
+    consent: bool = Form(...),
+    adult: bool = Form(...),
+):
+    if not (consent and adult):
+        raise HTTPException(400, "Consent and adult confirmation are required")
+    row = catalog[catalog["id"] == product_id]
+    if row.empty:
+        raise HTTPException(404, "Product not found")
+    raw = await photo.read()
+    if len(raw) > 8_000_000:
+        raise HTTPException(413, "Photo too large (8 MB max)")
+    item = row.iloc[0]
+    try:
+        res = await run_tryon(raw, DATA / "processed" / "images" / item["path"],
+                              item["name"], product_id)
+    except ClothsyError as e:
+        raise HTTPException(502, {"code": e.code, "message": str(e)})
+    return {"result_url": f"/results/{res['file']}", "cached": res["cached"],
+            "ai_generated": True}
