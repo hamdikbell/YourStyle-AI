@@ -9,3 +9,7 @@ python-dotenv
 pydantic
 httpx
 python-multipart
+
+supabase
+psycopg[binary]
+pgvector
