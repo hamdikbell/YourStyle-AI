@@ -13,3 +13,5 @@ python-multipart
 supabase
 psycopg[binary]
 pgvector
+
+psycopg[pool]

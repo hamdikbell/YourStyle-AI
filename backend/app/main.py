@@ -7,6 +7,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from fastapi import File, Form, UploadFile
 from backend.app.services.clothsy_service import ClothsyError, RESULTS, run_tryon
+from backend.app.db import similar_products
 
 load_dotenv()
 
@@ -81,3 +82,18 @@ async def tryon(
         raise HTTPException(502, {"code": e.code, "message": str(e)})
     return {"result_url": f"/results/{res['file']}", "cached": res["cached"],
             "ai_generated": True}
+
+
+@app.get("/recommend/similar/{product_id}")
+def recommend_similar(
+    product_id: int,
+    category: str | None = None,
+    color: str | None = None,
+    gender: str | None = None,
+    usage: str | None = None,
+    limit: int = Query(10, le=50),
+):
+    rows = similar_products(product_id, category, color, gender, usage, limit)
+    if not rows:
+        raise HTTPException(404, "No similar products (check id or filters)")
+    return rows
