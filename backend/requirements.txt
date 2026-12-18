@@ -2,3 +2,9 @@ pandas
 pyarrow
 numpy
 pillow
+
+fastapi
+uvicorn[standard]
+python-dotenv
+pydantic
+httpx

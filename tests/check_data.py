@@ -1,29 +1,20 @@
 import os
 import numpy as np, pandas as pd
 
-def find(name, is_dir=False):
-    for r, d, f in os.walk("data"):
-        if (name in d) if is_dir else (name in f):
-            return os.path.join(r, name)
-    raise FileNotFoundError(name)
+CAT = "data/catalog/catalog.parquet"
+EMB = "data/embeddings/embeddings.npy"
+IMG = "data/processed/images"
 
-cat_path = find("catalog.parquet")
-emb_path = find("embeddings.npy")
+c = pd.read_parquet(CAT)
+e = np.load(EMB)
+files = {f for f in os.listdir(IMG) if f.endswith(".jpg")}
+missing = [p for p in c["path"] if p not in files]
+extra = files - set(c["path"])
 
-# dossier d'images : celui qui contient le plus de .jpg
-best, best_n = None, 0
-for r, d, f in os.walk("data"):
-    n = sum(x.endswith(".jpg") for x in f)
-    if n > best_n:
-        best, best_n = r, n
-
-c = pd.read_parquet(cat_path)
-e = np.load(emb_path)
-missing = [p for p in c["path"] if not os.path.exists(os.path.join(best, p))]
-
-print("catalogue :", cat_path, c.shape)
-print("embeddings:", emb_path, e.shape)
-print("images    :", best, best_n)
-print("manquantes:", len(missing))
-assert len(c) == len(e) == best_n == 1350 and not missing
+print("catalogue :", CAT, c.shape)
+print("embeddings:", EMB, e.shape)
+print("images    :", IMG, len(files))
+print("manquantes:", len(missing), "| en trop:", len(extra))
+assert len(c) == len(e) == len(files) and not missing and not extra
+assert (c["emb_index"].values == np.arange(len(c))).all()
 print("OK")
