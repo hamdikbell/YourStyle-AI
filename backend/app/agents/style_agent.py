@@ -74,6 +74,9 @@ Never invent preferences that the answers do not support. Free text may refine t
             p = StyleProfile.model_validate_json(r.text)
             p.source = "llm"
             return p
-        except Exception:
+        except Exception as e:
+            print("[gemini]", type(e).__name__, str(e)[:120])
+            if "429" in str(e) or "RESOURCE_EXHAUSTED" in str(e):
+                return None          # quota : inutile de réessayer
             continue
     return _fallback(answers)

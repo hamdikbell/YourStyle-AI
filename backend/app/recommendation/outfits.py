@@ -45,7 +45,11 @@ def score_products(catalog: pd.DataFrame, profile, palette: dict) -> pd.DataFram
 
 def harmony(items: list[dict]) -> float:
     colors = {i["color"] for i in items if i["color"] not in NEUTRALS}
-    return 0.08 if len(colors) <= 2 else -0.08
+    bonus = 0.08 if len(colors) <= 2 else -0.08
+    names = [i["name"].lower() for i in items if i["slot"] in ("top", "bottom")]
+    if sum("stripe" in n for n in names) >= 2:
+        bonus -= 0.10
+    return bonus
 
 
 def _item(r) -> dict:
