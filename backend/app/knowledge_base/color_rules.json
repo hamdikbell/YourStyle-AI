@@ -1,0 +1,38 @@
+{
+  "undertone": {
+    "warm": {
+      "best": ["Olive", "Mustard", "Rust", "Orange", "Peach", "Coffee Brown", "Brown", "Khaki", "Tan", "Gold", "Green", "Yellow", "Bronze", "Copper", "Mushroom Brown", "Nude", "Lime Green"],
+      "neutrals": ["Beige", "Cream", "Off White", "Taupe", "Black"],
+      "avoid": ["Silver", "Lavender", "Magenta", "Purple", "Grey Melange", "Charcoal", "Mauve", "Turquoise Blue"]
+    },
+    "cool": {
+      "best": ["Navy Blue", "Blue", "Purple", "Lavender", "Magenta", "Pink", "Teal", "Maroon", "Burgundy", "Silver", "Mauve", "Turquoise Blue", "Sea Green"],
+      "neutrals": ["White", "Grey", "Charcoal", "Black", "Grey Melange"],
+      "avoid": ["Orange", "Mustard", "Rust", "Yellow", "Gold", "Olive", "Khaki", "Peach", "Bronze", "Copper"]
+    },
+    "neutral": {
+      "best": ["Teal", "Navy Blue", "Blue", "Green", "Maroon", "Burgundy", "Pink", "Taupe", "Olive", "Turquoise Blue", "Sea Green", "Mushroom Brown", "Mauve"],
+      "neutrals": ["Beige", "Cream", "Off White", "White", "Grey", "Charcoal", "Black", "Brown"],
+      "avoid": ["Fluorescent Green", "Neon Green", "Orange"]
+    }
+  },
+  "depth": {
+    "light": {"favor": ["Pink", "Lavender", "Cream", "Off White", "Beige", "Blue"], "avoid": []},
+    "medium": {"favor": [], "avoid": []},
+    "deep": {"favor": ["Red", "Maroon", "Navy Blue", "Purple", "Gold", "White", "Teal"], "avoid": ["Cream", "Beige", "Peach"]}
+  },
+  "hex": {
+    "Olive": "#808000", "Mustard": "#d4a017", "Rust": "#b7410e", "Orange": "#ff7f11",
+    "Peach": "#ffcba4", "Coffee Brown": "#6f4e37", "Brown": "#7b4a2a", "Khaki": "#bdb76b",
+    "Tan": "#d2b48c", "Gold": "#d4af37", "Green": "#2e8b57", "Yellow": "#f4d03f",
+    "Beige": "#d9c8a9", "Cream": "#fffdd0", "Off White": "#f5f1e8", "Taupe": "#8b7d6b",
+    "Black": "#111111", "Silver": "#c0c0c0", "Lavender": "#b9a3e3", "Magenta": "#c2185b",
+    "Purple": "#6a1b9a", "Grey Melange": "#a9a9a9", "Charcoal": "#36454f",
+    "Navy Blue": "#1f2a56", "Blue": "#2e6fd0", "Pink": "#f48fb1", "Teal": "#127d7d",
+    "Maroon": "#6d1a2b", "Burgundy": "#800020", "White": "#ffffff", "Grey": "#9e9e9e",
+    "Red": "#c62828",
+    "Turquoise Blue": "#30b8c4", "Bronze": "#a97142", "Copper": "#b87333", "Sea Green": "#2e8b6f",
+    "Mushroom Brown": "#8d7b6a", "Mauve": "#b784a7", "Nude": "#e3bc9a", "Lime Green": "#8bc34a",
+    "Fluorescent Green": "#39ff14", "Neon Green": "#39ff14"
+  }
+}
