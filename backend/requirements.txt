@@ -15,3 +15,13 @@ psycopg[binary]
 pgvector
 
 psycopg[pool]
+
+mediapipe
+
+opencv-python-headless
+
+scikit-image
+
+scikit-learn
+
+
