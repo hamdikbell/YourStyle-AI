@@ -1,0 +1,18 @@
+{
+  "gender": {"label": "Quelles coupes cherches-tu ?", "options": ["Women", "Men", "Both"]},
+  "occasion": {"label": "Pour quelle occasion principale ?", "options": ["Daily casual", "Work or office", "Evening or party", "Sport or active"]},
+  "vibes": {
+    "label": "Quels mots te correspondent ? (2 maximum)",
+    "options": {
+      "Timeless and refined": ["old_money", "classic"],
+      "Clean and simple": ["minimalist"],
+      "Bold and urban": ["streetwear"],
+      "Soft and romantic": ["romantic"],
+      "Comfortable and sporty": ["sporty"],
+      "Smart and polished": ["smart_casual", "casual_chic"]
+    }
+  },
+  "season": {"label": "Quelle saison ?", "options": ["Summer", "Fall", "Winter", "Spring", "Any"]},
+  "avoid_colors": {"label": "Couleurs à éviter (facultatif)", "options": "free list from catalog"},
+  "free_text": {"label": "Un mot sur ton style idéal (facultatif)", "options": "free text, 200 characters max"}
+}
