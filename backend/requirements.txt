@@ -26,4 +26,6 @@ scikit-learn
 
 google-genai
 
+langgraph
+
 

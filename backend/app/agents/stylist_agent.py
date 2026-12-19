@@ -33,14 +33,16 @@ def _ask(prompt: str, schema, retries: int = 1):
                 model=os.environ["GEMINI_MODEL"], contents=prompt,
                 config=types.GenerateContentConfig(
                     response_mime_type="application/json", temperature=0.2))
-            return schema.model_validate_json(r.text)
+            data = json.loads(r.text)
+            if isinstance(data, list):                    # liste nue : on l'enveloppe
+                data = {next(iter(schema.model_fields)): data}
+            return schema.model_validate(data)
         except Exception as e:
             print("[gemini]", type(e).__name__, str(e)[:120])
             if "429" in str(e) or "RESOURCE_EXHAUSTED" in str(e):
-                return None          # quota : inutile de réessayer
+                return None
             continue
     return None
-
 
 def _describe(outfits):
     return [{"outfit": k, "items": [{"slot": i["slot"], "name": i["name"], "color": i["color"]}
@@ -108,9 +110,11 @@ def explain(outfits, profile, palette, crit=None):
     prompt = f"""Write one explanation per outfit, in French, addressing the user as "tu", 2 short sentences each.
 Rules:
 - Do not repeat full product names; describe items naturally (for example "la chemise bleue rayée").
-- If palette_confirmed is false, do not say these are the user's best colors; say they are safe neutral choices until the undertone is confirmed.
+- Never claim these are the user's best or ideal colors; say they work well for the occasion and the style.
 - If critic_score is below 7, mention the weakness honestly in one short clause.
 - Mention only the given items and colors. Never invent details.
+- Never mention the undertone or the palette confirmation; the app shows that separately.
+- Explain WHY the outfit works (colors, occasion, style), do not just list the items.
 Context: {json.dumps(ctx)}
 Outfits: {json.dumps(items)}
 Return JSON {{"explanations": [<one string per outfit, same order>]}}."""
