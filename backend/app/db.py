@@ -3,6 +3,7 @@ from dotenv import load_dotenv
 from pgvector.psycopg import register_vector
 from psycopg.rows import dict_row
 from psycopg_pool import ConnectionPool
+import pandas as pd
 
 load_dotenv()
 
@@ -42,3 +43,11 @@ def similar_products(product_id, category=None, color=None, gender=None,
     """
     with pool.connection() as conn:
         return conn.execute(sql, [product_id, *params, limit]).fetchall()
+
+
+def load_catalog() -> pd.DataFrame:
+        with pool.connection() as conn:
+            rows = conn.execute(
+            "select id, name, gender, category, article_type, color, season, usage, image_url from products"
+        ).fetchall()
+        return pd.DataFrame(rows)
