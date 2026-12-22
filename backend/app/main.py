@@ -1,20 +1,20 @@
 from pathlib import Path
+import json
+from typing import Literal
+
 import numpy as np
 import pandas as pd
 from dotenv import load_dotenv
-from fastapi import FastAPI, HTTPException, Query
+from fastapi import FastAPI, File, Form, HTTPException, Query, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import Response, StreamingResponse
 from fastapi.staticfiles import StaticFiles
-from fastapi import File, Form, UploadFile
-from backend.app.services.clothsy_service import ClothsyError, RESULTS, run_tryon
-from backend.app.db import similar_products
-
-import json
-from typing import Literal
-from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, field_validator
+
 from backend.app.agents.orchestrator import graph, palette_node, stylist_node
 from backend.app.agents.style_agent import QUESTIONS, StyleProfile
+from backend.app.db import similar_products
+from backend.app.services.clothsy_service import ClothsyError, run_tryon
 
 load_dotenv()
 
@@ -35,7 +35,6 @@ embeddings = np.load(DATA / "embeddings" / "embeddings.npy")
 assert len(catalog) == len(embeddings)
 
 app.mount("/images", StaticFiles(directory=DATA / "processed" / "images"), name="images")
-app.mount("/results", StaticFiles(directory=RESULTS), name="results")
 
 
 @app.get("/health")
@@ -87,8 +86,8 @@ async def tryon(
                               item["name"], product_id)
     except ClothsyError as e:
         raise HTTPException(502, {"code": e.code, "message": str(e)})
-    return {"result_url": f"/results/{res['file']}", "cached": res["cached"],
-            "ai_generated": True}
+    return Response(content=res["image"], media_type="image/jpeg",
+                    headers={"Cache-Control": "no-store", "X-Cached": str(res["cached"]).lower()})
 
 
 @app.get("/recommend/similar/{product_id}")

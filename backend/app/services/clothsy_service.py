@@ -4,8 +4,7 @@ import httpx
 from PIL import Image
 
 BASE = "https://api.clothsyai.fabricvton.com/api/v1"
-RESULTS = Path(__file__).resolve().parents[3] / "data" / "results"
-RESULTS.mkdir(parents=True, exist_ok=True)
+
 
 
 class ClothsyError(Exception):
@@ -13,6 +12,26 @@ class ClothsyError(Exception):
         super().__init__(message)
         self.code = code
 
+
+_CACHE: dict[str, tuple[float, bytes]] = {}
+TTL, MAX_ENTRIES = 3600, 50
+
+
+def _cache_get(key):
+    item = _CACHE.get(key)
+    if item and time.time() - item[0] < TTL:
+        return item[1]
+    _CACHE.pop(key, None)
+    return None
+
+
+def _cache_put(key, data):
+    now = time.time()
+    for k in [k for k, v in _CACHE.items() if now - v[0] >= TTL]:
+        _CACHE.pop(k, None)
+    while len(_CACHE) >= MAX_ENTRIES:
+        _CACHE.pop(next(iter(_CACHE)))
+    _CACHE[key] = (now, data)
 
 def _headers():
     key = os.getenv("CLOTHSY_API_KEY")
@@ -47,9 +66,10 @@ async def run_tryon(raw_photo: bytes, garment_path: Path, title: str,
                     product_id: int, retries: int = 1, timeout: int = 120) -> dict:
     photo = prepare_photo(raw_photo)
     key = cache_key(photo, product_id)
-    out = RESULTS / f"{key}.jpg"
-    if out.exists():
-        return {"file": out.name, "cached": True}
+    hit = _cache_get(key)
+    if hit:
+        return {"image": hit, "cached": True}
+
 
     async with httpx.AsyncClient(headers=_headers(), timeout=60) as c:
         person_id = await _upload(c, photo, "person.jpg")
@@ -74,8 +94,8 @@ async def run_tryon(raw_photo: bytes, garment_path: Path, title: str,
                     async with httpx.AsyncClient(timeout=60, follow_redirects=True) as d:
                         img = await d.get(s["resultUrl"])
                     img.raise_for_status()
-                    out.write_bytes(img.content)
-                    return {"file": out.name, "cached": False}
+                    _cache_put(key, img.content)
+                    return {"image": img.content, "cached": False}
                 if s.get("status") == "failed":
                     last_error = str(s)
                     break
