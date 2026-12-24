@@ -45,24 +45,45 @@ EVENTS = {
 }
 
 
-def shop_link(piece: str, colors: list[str]) -> str:
-    q = f"{piece} {' '.join(colors[:1])} 2027".strip()
-    return "https://www.google.com/search?tbm=shop&q=" + quote_plus(q)
+QUERY = {
+    "Robes cache-cœur et ceintures": "robe cache-cœur", "Pantalon taille haute, jambe droite ou évasée": "pantalon taille haute évasé",
+    "Jupe crayon ou trapèze": "jupe crayon", "Épaules structurées, encolure bateau": "haut col bateau",
+    "Pantalon large ou évasé taille haute": "pantalon large taille haute", "Jupe trapèze ou portefeuille": "jupe portefeuille",
+    "Pantalon large ou évasé pour équilibrer": "pantalon large", "Jupes plissées ou volumineuses": "jupe plissée",
+    "Encolure en V profond": "haut col en V", "Créer des courbes : ceintures, péplum, superpositions": "haut péplum",
+    "Jupes plissées ou à volants": "jupe plissée", "Vestes cintrées": "veste cintrée",
+    "Encolure en V, hauts fluides": "blouse fluide col en V", "Vestes longues ouvertes, robes empire": "robe empire",
+    "Pantalon droit ou évasé à taille confortable": "pantalon droit taille élastique",
+    "Vestes cintrées, chemises ajustées au buste": "chemise cintrée", "Pantalon droit": "pantalon droit",
+    "Épaules structurées, veste à petites épaulettes": "veste structurée",
+    "Haut à rayures horizontales, pantalon foncé droit": "pull rayé", "Pantalon droit ou large": "pantalon large",
+    "Col rond ou polo": "polo", "Superpositions : veste + pull": "veste légère", "Vestes structurées": "blazer",
+    "Haut et bas de couleurs différentes": "pantalon chino", "Chemises droites non serrées": "chemise droite",
+    "Vestes longues non cintrées": "veste longue", "Couleurs foncées sur le buste": "pull foncé",
+    "Jupe midi (au genou) ou maxi fluide": "jupe midi fluide", "Superpositions légères et transparentes": "haut transparent léger",
+    "Pièces brodées ou ornées": "robe brodée", "Bijoux ou accessoires dorés": "bijou doré",
+    "Chaussures à talons ornés": "chaussures talons ornés",
+    "Touche de turquoise, de jaune souci ou de couleurs primaires": "accessoire turquoise",
+}
+
+
+def shop_link(label: str, gender: str) -> str:
+    g = "homme" if gender == "Men" else "femme"
+    return "https://www.google.com/search?tbm=shop&q=" + quote_plus(f"{QUERY.get(label, label)} {g}")
 
 
 def build_guide(morph_shape: str, face_shape: str, gender: str, occasion: str,
                 palette: dict) -> dict:
     cuts = (CUTS_MEN if gender == "Men" else CUTS_WOMEN)[morph_shape]
-    colors = [c["name"].lower() for c in palette["near_face"]]
     shapes = FACE[face_shape]
     return {
-        "cuts_favor": [{"piece": p, "link": shop_link(p, colors)} for p in cuts[0]],
+        "cuts_favor": [{"piece": p, "link": shop_link(p, gender)} for p in cuts[0]],
         "cuts_avoid": cuts[1],
         "accessories": {
             "metals": palette["metals"],
             "jewelry_size": JEWELRY_SIZE[palette["contrast"]],
             "glasses": shapes["glasses"], "earrings": shapes["earrings"], "neckline": shapes["neckline"],
         },
-        "trends_2027": [{"piece": t, "link": shop_link(t, colors)} for t, g in TRENDS if gender in g],
+        "trends_2027": [{"piece": t, "link": shop_link(t, gender)} for t, g in TRENDS if gender in g],
         "event": {"occasion": occasion, "ideas": EVENTS[occasion]},
     }
