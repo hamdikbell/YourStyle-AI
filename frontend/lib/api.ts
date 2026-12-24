@@ -84,3 +84,54 @@ export async function tryOn(photo: Blob, productId: number): Promise<string> {
   const j = await res.json();
   return `${API_URL}${j.result_url}`;
 }
+
+
+export type SkinOut = { ok: boolean; skin_hex?: string; undertone?: "warm" | "cool" | "neutral";
+  depth?: "light" | "medium" | "deep"; confidence?: number; skin_lab?: number[] };
+export type RankItem = { shape: string; label: string; prob: number };
+export type ColorOut = { ok: boolean; name?: string; hex?: string; lab?: number[]; has_grey?: boolean };
+export type ProfileOut = { ok: boolean; issues?: string[]; skin: SkinOut;
+  face_shape: { shape: string; label: string; confidence: number; ranking: RankItem[] };
+  hair: ColorOut; eyes: ColorOut };
+export type BodyOut = { ok: boolean; reason?: string; suggestion?: string; ranking?: RankItem[];
+  lines?: Record<string, { y: number; x0: number; x1: number }> };
+export type Shade = { name: string; hex: string; family: string; trend: boolean; match: number };
+export type PaletteV2 = { undertone_used: string; depth: string; contrast: string; needs_confirmation: boolean;
+  avoid_provisional: boolean; near_face: Shade[]; signature: Shade[]; accents: Shade[]; neutrals: Shade[];
+  trend_2027: Shade[]; avoid: Shade[]; metals: string[] };
+export type Link = { piece: string; link: string };
+export type Guide = { cuts_favor: Link[]; cuts_avoid: string[];
+  accessories: { metals: string[]; jewelry_size: string; glasses: string; earrings: string; neckline: string };
+  trends_2027: Link[]; event: { occasion: string; ideas: string[] } };
+export type Advice = { palette: PaletteV2; guide: Guide };
+
+async function post<T>(path: string, fd: FormData): Promise<T> {
+  const res = await fetch(`${API_URL}${path}`, { method: "POST", body: fd });
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  return (await res.json()) as T;
+}
+
+export function fetchProfile(portrait: Blob) {
+  const fd = new FormData();
+  fd.append("portrait", portrait, "portrait.jpg");
+  fd.append("consent", "true");
+  fd.append("adult", "true");
+  return post<ProfileOut>("/profile", fd);
+}
+
+export function fetchBody(photo: Blob, gender: string) {
+  const fd = new FormData();
+  fd.append("photo", photo, "body.jpg");
+  fd.append("gender", gender);
+  fd.append("consent", "true");
+  fd.append("adult", "true");
+  return post<BodyOut>("/body", fd);
+}
+
+export async function fetchAdvice(payload: Record<string, unknown>): Promise<Advice> {
+  const res = await fetch(`${API_URL}/advice`, {
+    method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload),
+  });
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  return (await res.json()) as Advice;
+}
