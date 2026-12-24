@@ -20,6 +20,9 @@ from backend.app.computer_vision.appearance import build_profile
 
 from backend.app.computer_vision.appearance import build_body, build_profile
 
+from backend.app.recommendation.guide import build_guide
+from backend.app.recommendation.shades import build_detailed_palette
+
 load_dotenv()
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -245,3 +248,39 @@ async def body(
     if len(raw) > 8_000_000:
         raise HTTPException(413, "Photo too large (8 MB max)")
     return await run_in_threadpool(build_body, raw, gender)
+
+
+class SkinT(BaseModel):
+    undertone: Literal["warm", "cool", "neutral"]
+    depth: Literal["light", "medium", "deep"]
+    confidence: float
+    skin_lab: list[float]
+
+
+class LabT(BaseModel):
+    ok: bool = True
+    lab: list[float] | None = None
+
+
+class AdviceIn(BaseModel):
+    skin: SkinT
+    hair: LabT | None = None
+    eyes: LabT | None = None
+    face_shape: Literal["oval", "round", "square", "heart", "diamond", "long"]
+    morph_shape: Literal["hourglass", "pear", "inverted_triangle", "rectangle", "apple"]
+    gender: Literal["Women", "Men", "Both"] = "Women"
+    occasion: Literal["Daily casual", "Work or office", "Evening or party", "Sport or active"]
+    override_undertone: Literal["warm", "cool", "neutral"] | None = None
+
+
+@app.post("/advice")
+def advice(b: AdviceIn):
+    pal = build_detailed_palette(
+        b.skin.model_dump(),
+        b.hair.model_dump() if b.hair else None,
+        b.eyes.model_dump() if b.eyes else None,
+        b.override_undertone,
+    )
+    guide = build_guide(b.morph_shape, b.face_shape, "Men" if b.gender == "Men" else "Women",
+                        b.occasion, pal)
+    return {"palette": pal, "guide": guide}

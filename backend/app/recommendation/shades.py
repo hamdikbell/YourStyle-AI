@@ -101,8 +101,8 @@ def build_detailed_palette(skin: dict, hair: dict | None = None, eyes: dict | No
     needs = override_undertone is None and skin["confidence"] < MIN_CONFIDENCE
     tone = "neutral" if needs else (override_undertone or skin["undertone"])
     depth = skin["depth"]
-    hair_L = hair["lab"][0] if hair and hair.get("ok") else None
-    eye_L = eyes["lab"][0] if eyes and eyes.get("ok") else None
+    hair_L = hair["lab"][0] if hair and hair.get("ok") and hair.get("lab") else None
+    eye_L = eyes["lab"][0] if eyes and eyes.get("ok") and eyes.get("lab") else None
     contrast = contrast_level(skin["skin_lab"][0], hair_L, eye_L)
 
     scored = [(*s, _score(s[2], s[3], s[4], tone, depth, contrast)) for s in SHADES]
