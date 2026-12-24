@@ -15,6 +15,10 @@ from backend.app.agents.orchestrator import graph, palette_node, stylist_node
 from backend.app.agents.style_agent import QUESTIONS, StyleProfile
 from backend.app.db import similar_products
 from backend.app.services.clothsy_service import ClothsyError, run_tryon
+from fastapi.concurrency import run_in_threadpool
+from backend.app.computer_vision.appearance import build_profile
+
+from backend.app.computer_vision.appearance import build_body, build_profile
 
 load_dotenv()
 
@@ -212,3 +216,32 @@ def restyle(body: Restyle):
     s.update(palette_node(s))
     s.update(stylist_node(s))
     return _payload(s)
+
+
+
+@app.post("/profile")
+async def profile(
+    portrait: UploadFile = File(...),
+    consent: bool = Form(...),
+    adult: bool = Form(...),
+):
+    if not (consent and adult):
+        raise HTTPException(400, "Consent and adult confirmation are required")
+    raw = await portrait.read()
+    if len(raw) > 8_000_000:
+        raise HTTPException(413, "Photo too large (8 MB max)")
+    return await run_in_threadpool(build_profile, raw)
+
+@app.post("/body")
+async def body(
+    photo: UploadFile = File(...),
+    gender: Literal["Women", "Men", "Both"] = Form("Women"),
+    consent: bool = Form(...),
+    adult: bool = Form(...),
+):
+    if not (consent and adult):
+        raise HTTPException(400, "Consent and adult confirmation are required")
+    raw = await photo.read()
+    if len(raw) > 8_000_000:
+        raise HTTPException(413, "Photo too large (8 MB max)")
+    return await run_in_threadpool(build_body, raw, gender)
